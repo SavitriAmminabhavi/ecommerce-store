@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiln &amp; Loom | Handmade home store</title>
+<style>
+:root{--bg:#eef1ee;--card:#fff;--ink:#17302b;--mute:#566b66;--accent:#b4235a}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:14px 5%;background:var(--ink);color:#fff}
+button,input,select{font:inherit;border-radius:6px;border:1px solid #c5cfcc;padding:9px 14px}
+button{background:var(--accent);color:#fff;border:0;cursor:pointer}
+.hero,main{padding:32px 5%}
+h1{font:clamp(2rem,6vw,3.6rem)/1.1 Georgia,serif;max-width:14ch;margin-bottom:12px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.tools input{flex:1;min-width:180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.item{background:var(--card);border-radius:10px;overflow:hidden}
+.art{height:170px;display:grid;place-items:center;font-size:72px}
+.info{padding:14px;display:grid;gap:6px}
+.info p{color:var(--mute)}
+dialog{border:0;border-radius:12px;padding:22px;width:min(420px,92vw);margin:auto;color:var(--ink)}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0}
+.line button{padding:2px 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+footer{padding:24px 5%;color:var(--mute)}
+:focus-visible{outline:3px solid #e6a100}
+</style>
+</head>
+<body>
+<header><strong>Kiln &amp; Loom</strong><button id="open">Cart (0)</button></header>
+<section class="hero">
+  <h1>Handmade things for slow mornings</h1>
+  <p>Pottery, textiles and candles for your home.</p>
+</section>
+<main>
+  <div class="tools">
+    <input id="search" placeholder="Search products" aria-label="Search products">
+    <select id="cat" aria-label="Category"><option>All</option><option>Pottery</option><option>Textiles</option><option>Candles</option></select>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+<footer>Portfolio demo project. No real payments are taken.</footer>
+<dialog id="cart">
+  <h2>Your cart</h2>
+  <div id="lines"></div>
+  <p><strong id="total"></strong></p>
+  <div class="row"><button id="buy">Place demo order</button><button id="close">Close</button></div>
+</dialog>
+<script>
+// Edit this list to change the products
+const products = [
+  {id:1,name:"Clay mug",cat:"Pottery",price:18,icon:"☕",color:"#f3d9c6"},
+  {id:2,name:"Ramen bowl",cat:"Pottery",price:24,icon:"🍜",color:"#d5e5df"},
+  {id:3,name:"Flower vase",cat:"Pottery",price:32,icon:"🏺",color:"#e8dcef"},
+  {id:4,name:"Wool throw",cat:"Textiles",price:65,icon:"🧶",color:"#f5d5de"},
+  {id:5,name:"Tote bag",cat:"Textiles",price:22,icon:"👜",color:"#f2e8bd"},
+  {id:6,name:"Soy candle",cat:"Candles",price:15,icon:"🕯️",color:"#d3e0f0"}
+];
+const cart = {};
+const $ = id => document.getElementById(id);
+
+function showProducts(){
+  const q = $("search").value.toLowerCase(), c = $("cat").value;
+  const list = products.filter(p => (c==="All"||p.cat===c) && p.name.toLowerCase().includes(q));
+  $("grid").innerHTML = list.map(p => `
+    <article class="item">
+      <div class="art" style="background:${p.color}">${p.icon}</div>
+      <div class="info"><h3>${p.name}</h3><p>${p.cat}, $${p.price}</p>
+      <button onclick="change(${p.id},1)">Add to cart</button></div>
+    </article>`).join("") || "<p>No products found. Try another search.</p>";
+}
+
+function change(id, n){
+  cart[id] = (cart[id]||0) + n;
+  if(cart[id] <= 0) delete cart[id];
+  showCart();
+}
+
+function showCart(){
+  let total = 0, count = 0;
+  $("lines").innerHTML = Object.entries(cart).map(([id,qty]) => {
+    const p = products.find(x => x.id == id);
+    total += p.price*qty; count += qty;
+    return `<div class="line"><span>${p.name} x ${qty}</span><span>
+      <button onclick="change(${id},-1)" aria-label="Remove one">−</button>
+      <button onclick="change(${id},1)" aria-label="Add one">+</button></span></div>`;
+  }).join("") || "<p>Your cart is empty. Add a product to start.</p>";
+  $("total").textContent = "Total: $" + total;
+  $("open").textContent = `Cart (${count})`;
+}
+
+$("search").oninput = $("cat").onchange = showProducts;
+$("open").onclick = () => $("cart").showModal();
+$("close").onclick = () => $("cart").close();
+$("buy").onclick = () => {
+  if(!Object.keys(cart).length) return;
+  for(const k in cart) delete cart[k];
+  showCart();
+  $("lines").innerHTML = "<p>Demo order placed. Thank you!</p>";
+};
+showProducts(); showCart();
+</script>
+</body>
+</html>
